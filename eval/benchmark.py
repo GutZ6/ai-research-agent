@@ -38,7 +38,7 @@ def run_mode(mode: str):
             "call_log": [],
         }
         result = agent.invoke(state)
-        if result.get("verified") or result.get("status") == "completed":
+        if result.get("verified"):
             passed += 1
         total_cost += result.get("total_cost_usd", 0.0)
         total_retries += result.get("retries", 0)
@@ -72,8 +72,7 @@ def main():
         savings = (
             (frontier_stats["total_cost_usd"] - routed_stats["total_cost_usd"])
             / frontier_stats["total_cost_usd"]
-            * 100
-        )
+        ) * 100
         print(f"\nEstimated cost savings with routing: {savings:.1f}%")
 
 

@@ -1,48 +1,36 @@
-import httpx
+from ddgs import DDGS
 from app.config import settings
 
 
 def web_search(query: str, max_results: int = 3) -> list[dict]:
-    """Safe search wrapper with timeout handling.
+    """Safe web search wrapper with timeout handling.
 
-    Uses DuckDuckGo Instant Answer API as a zero-key default.
+    Uses DuckDuckGo web search (ddgs) as a zero-key default.
     Falls back cleanly on timeout/network failure so the agent can retry or degrade gracefully.
     """
-    url = "https://api.duckduckgo.com/"
-    params = {"q": query, "format": "json", "no_html": 1, "skip_disambig": 1}
-
     try:
-        with httpx.Client(timeout=settings.tool_timeout_seconds) as client:
-            resp = client.get(url, params=params)
-            resp.raise_for_status()
-            data = resp.json()
-    except (httpx.TimeoutException, httpx.HTTPError, ValueError) as exc:
-        return [{"title": "Search error", "snippet": f"Tool failed for '{query}': {exc}", "url": "", "error": True}]
+        with DDGS(timeout=settings.tool_timeout_seconds) as ddgs:
+            raw_results = list(ddgs.text(query, max_results=max_results))
+    except Exception as exc:
+        return [
+            {
+                "title": "Search error",
+                "snippet": f"Tool failed for '{query}': {exc}",
+                "url": "",
+                "error": True,
+            }
+        ]
 
     results: list[dict] = []
-
-    if data.get("AbstractText"):
+    for item in raw_results:
         results.append(
             {
-                "title": data.get("Heading") or query,
-                "snippet": data["AbstractText"],
-                "url": data.get("AbstractURL", ""),
+                "title": item.get("title") or query,
+                "snippet": item.get("body") or "",
+                "url": item.get("href") or "",
                 "error": False,
             }
         )
-
-    for topic in data.get("RelatedTopics", []):
-        if len(results) >= max_results:
-            break
-        if isinstance(topic, dict) and topic.get("Text"):
-            results.append(
-                {
-                    "title": topic.get("FirstURL", query).split("/")[-1].replace("_", " "),
-                    "snippet": topic["Text"],
-                    "url": topic.get("FirstURL", ""),
-                    "error": False,
-                }
-            )
 
     if not results:
         results.append(

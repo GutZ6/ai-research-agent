@@ -29,6 +29,9 @@ def plan_node(state: AgentState) -> dict:
         return {"status": "budget_exceeded", "error": "Max run budget exceeded before planning."}
 
     tier = choose_tier(state["task"], state.get("force_tier"))
+    # Escalate to frontier on retry so stuck tasks don't loop on the small model
+    if state.get("retries", 0) >= 1:
+        tier = "frontier"
     llm = get_llm(tier)
 
     feedback = state.get("feedback", "")
