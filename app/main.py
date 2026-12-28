@@ -4,7 +4,8 @@ from typing import Literal
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 
 from app.db import close_pool, init_checkpointer
@@ -22,12 +23,27 @@ async def lifespan(app: FastAPI):
     close_pool()
 
 
-app = FastAPI(title="AI Research Agent", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="AI Research Agent", version="0.1.0", lifespan=lifespan, docs_url=None)
 
 
 @app.get("/", include_in_schema=False)
 def home():
     return FileResponse(Path(__file__).parent / "static" / "index.html")
+
+
+@app.get("/docs", include_in_schema=False)
+def custom_docs():
+    swagger_html = get_swagger_ui_html(openapi_url=app.openapi_url, title=f"{app.title} - Swagger UI")
+    page = swagger_html.body.decode("utf-8")
+    back_bar = """
+    <div style="position:sticky;top:0;z-index:1000;display:flex;align-items:center;min-height:52px;padding:0 24px;background:#09090b;border-bottom:1px solid #27272a;font-family:Inter,system-ui,sans-serif">
+      <a href="/" style="color:#a1a1aa;text-decoration:none;font-size:14px;font-weight:600">← Back to Research Console</a>
+    </div>
+    """
+    page = page.replace("<body>", f"<body>{back_bar}", 1)
+    headers = dict(swagger_html.headers)
+    headers.pop("content-length", None)
+    return HTMLResponse(content=page, headers=headers)
 
 
 class RunRequest(BaseModel):
