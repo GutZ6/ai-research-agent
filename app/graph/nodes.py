@@ -94,14 +94,15 @@ def verify_node(state: AgentState) -> dict:
     llm = get_llm(verify_tier)
 
     compact_results = "\n".join(
-        f"- [{r.get('query', '')}] {r.get('title', '')}: {r.get('snippet', '')[:250]}"
-        for r in results[:6]
+        f"- [{r.get('query', '')}] {r.get('title', '')}: {r.get('snippet', '')[:400]}"
+        for r in results[:8]
     )
 
     messages = [
         SystemMessage(
             content=(
-                "Evaluate whether the search snippets provide enough relevant info to answer the task. "
+                "Evaluate whether the search snippets provide enough relevant facts or base figures "
+                "to answer the task (including via standard calculation or comparison from those figures). "
                 'Return ONLY JSON: {"pass": true/false, "feedback": "short reason"}.'
             )
         ),

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090b">
+  <title>AI Research Agent</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: Inter, sans-serif; }
+    .font-mono { font-family: "JetBrains Mono", monospace; }
+    ::selection { background: #10b981; color: #09090b; }
+  </style>
+</head>
+<body class="min-h-full bg-zinc-950 text-zinc-100 antialiased">
+  <main class="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
+    <header class="flex flex-col gap-5 border-b border-zinc-800 pb-8 sm:flex-row sm:items-start sm:justify-between">
+      <div>
+        <div class="mb-3 flex items-center gap-2">
+          <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.65)]"></span>
+          <span class="font-mono text-xs uppercase tracking-[0.2em] text-emerald-400">Live research console</span>
+        </div>
+        <h1 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">AI Research Agent</h1>
+        <p class="mt-3 max-w-2xl text-sm leading-6 text-zinc-400">Complexity-based model routing · DuckDuckGo search · Verification retries with escalation</p>
+      </div>
+      <a href="/docs" class="inline-flex w-fit items-center gap-2 rounded-lg border border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-300 transition hover:border-emerald-500/60 hover:text-emerald-300">
+        API docs <span aria-hidden="true">↗</span>
+      </a>
+    </header>
+
+    <section aria-label="N=25 benchmark results" class="mt-7 rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 sm:p-6">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold text-zinc-200">Routing benchmark</h2>
+        <span class="rounded-md border border-zinc-700 bg-zinc-950 px-2.5 py-1 font-mono text-[11px] text-zinc-400">N = 25</span>
+      </div>
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <p class="text-xs text-zinc-500">Routed Pass Rate</p>
+          <p class="mt-1 text-xl font-semibold text-emerald-300">96.0%</p>
+          <p class="mt-1 text-xs text-zinc-500">vs 80.0% all-frontier</p>
+        </div>
+        <div>
+          <p class="text-xs text-zinc-500">Cost / Pass</p>
+          <p class="mt-1 text-xl font-semibold text-white">$0.0104</p>
+          <p class="mt-1 text-xs text-emerald-400">50.7% savings</p>
+        </div>
+        <div>
+          <p class="text-xs text-zinc-500">Median Latency</p>
+          <p class="mt-1 text-xl font-semibold text-white">12.6s</p>
+          <p class="mt-1 text-xs text-zinc-500">vs 23.1s all-frontier</p>
+        </div>
+        <div>
+          <p class="text-xs text-zinc-500">Dataset</p>
+          <p class="mt-1 text-xl font-semibold text-white">N = 25</p>
+          <p class="mt-1 text-xs text-zinc-500">56% started on small</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="mt-8 rounded-xl border border-zinc-800 bg-zinc-900/40 p-5 sm:p-7">
+      <div class="mb-6">
+        <h2 class="text-lg font-semibold text-white">Run a research task</h2>
+        <p class="mt-1 text-sm text-zinc-400">Choose automatic complexity routing or force a model tier.</p>
+      </div>
+      <form id="run-form" class="space-y-5">
+        <div>
+          <label for="task" class="mb-2 block text-sm font-medium text-zinc-300">Research task</label>
+          <textarea id="task" name="task" minlength="3" required rows="4" placeholder="Ask a question or describe what you want to research…" class="w-full resize-y rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-3 text-sm leading-6 text-zinc-100 outline-none transition placeholder:text-zinc-600 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"></textarea>
+          <p id="form-error" class="mt-2 hidden text-sm text-rose-400" role="alert"></p>
+        </div>
+
+        <fieldset>
+          <legend class="mb-2 text-sm font-medium text-zinc-300">Model routing</legend>
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Model routing">
+            <button type="button" data-tier="auto" aria-pressed="true" class="tier-button rounded-lg border border-emerald-500/70 bg-emerald-500/10 px-3.5 py-2 text-sm font-medium text-emerald-300 transition">Auto (routed)</button>
+            <button type="button" data-tier="small" aria-pressed="false" class="tier-button rounded-lg border border-zinc-700 px-3.5 py-2 text-sm font-medium text-zinc-400 transition hover:border-zinc-500 hover:text-zinc-200">small</button>
+            <button type="button" data-tier="frontier" aria-pressed="false" class="tier-button rounded-lg border border-zinc-700 px-3.5 py-2 text-sm font-medium text-zinc-400 transition hover:border-zinc-500 hover:text-zinc-200">frontier</button>
+          </div>
+        </fieldset>
+
+        <div>
+          <p class="mb-2 text-sm font-medium text-zinc-300">Try an example</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-prompt="What HTTP method is idempotent for replacing a resource?" class="example-chip rounded-full border border-zinc-800 px-3 py-1.5 text-left text-xs text-zinc-400 transition hover:border-zinc-600 hover:text-zinc-200">Simple</button>
+            <button type="button" data-prompt="Why is exponential backoff with jitter used in webhook delivery?" class="example-chip rounded-full border border-zinc-800 px-3 py-1.5 text-left text-xs text-zinc-400 transition hover:border-zinc-600 hover:text-zinc-200">Retry / Escalation</button>
+            <button type="button" data-prompt="Compare idempotency keys in Redis vs PostgreSQL for payment APIs." class="example-chip rounded-full border border-zinc-800 px-3 py-1.5 text-left text-xs text-zinc-400 transition hover:border-zinc-600 hover:text-zinc-200">Complex</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-3 border-t border-zinc-800 pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-xs text-zinc-500">Each run searches, drafts, then verifies its answer.</p>
+          <button id="submit-button" type="submit" class="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60">
+            <span id="button-label">Run research</span>
+            <svg id="spinner" class="hidden h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-80" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section id="result" class="mt-8 hidden" aria-live="polite">
+      <div class="mb-4 flex items-center justify-between gap-3">
+        <h2 class="text-lg font-semibold text-white">Run result</h2>
+        <span id="run-status" class="rounded-full border border-zinc-700 px-2.5 py-1 font-mono text-[11px] uppercase tracking-wide text-zinc-400"></span>
+      </div>
+      <div class="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/50">
+        <div id="telemetry" class="grid grid-cols-2 gap-4 border-b border-zinc-800 bg-zinc-950/70 p-4 sm:grid-cols-5 sm:gap-3 sm:px-5">
+          <div><p class="text-[10px] uppercase tracking-wider text-zinc-500">Tier</p><p id="metric-tier" class="mt-1 font-mono text-xs text-zinc-200">—</p></div>
+          <div><p class="text-[10px] uppercase tracking-wider text-zinc-500">Verification</p><p id="metric-verified" class="mt-1 font-mono text-xs">—</p></div>
+          <div><p class="text-[10px] uppercase tracking-wider text-zinc-500">Retries</p><p id="metric-retries" class="mt-1 font-mono text-xs text-zinc-200">—</p></div>
+          <div><p class="text-[10px] uppercase tracking-wider text-zinc-500">Total cost</p><p id="metric-cost" class="mt-1 font-mono text-xs text-zinc-200">—</p></div>
+          <div><p class="text-[10px] uppercase tracking-wider text-zinc-500">Client latency</p><p id="metric-latency" class="mt-1 font-mono text-xs text-zinc-200">—</p></div>
+        </div>
+        <div id="escalation" class="hidden border-b border-amber-500/20 bg-amber-500/10 px-5 py-3 text-sm text-amber-200">
+          Verification triggered a retry and escalation to the frontier model.
+        </div>
+        <div class="p-5 sm:p-6">
+          <div id="plan-wrap" class="mb-6 hidden">
+            <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">Plan</h3>
+            <ol id="plan-list" class="list-inside list-decimal space-y-1 font-mono text-xs leading-5 text-zinc-400"></ol>
+          </div>
+          <div>
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <h3 id="answer-heading" class="text-sm font-semibold text-zinc-200">Final answer</h3>
+              <p class="font-mono text-[10px] text-zinc-600">run_id: <span id="run-id" class="text-zinc-400"></span></p>
+            </div>
+            <div id="answer-content" class="whitespace-pre-wrap break-words rounded-lg border border-zinc-800 bg-zinc-950/70 p-4 text-sm leading-7 text-zinc-300"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("run-form");
+    const taskInput = document.getElementById("task");
+    const formError = document.getElementById("form-error");
+    const submitButton = document.getElementById("submit-button");
+    const buttonLabel = document.getElementById("button-label");
+    const spinner = document.getElementById("spinner");
+    const resultSection = document.getElementById("result");
+    let selectedTier = "auto";
+
+    document.querySelectorAll(".tier-button").forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedTier = button.dataset.tier;
+        document.querySelectorAll(".tier-button").forEach((option) => {
+          const active = option === button;
+          option.setAttribute("aria-pressed", String(active));
+          option.className = active
+            ? "tier-button rounded-lg border border-emerald-500/70 bg-emerald-500/10 px-3.5 py-2 text-sm font-medium text-emerald-300 transition"
+            : "tier-button rounded-lg border border-zinc-700 px-3.5 py-2 text-sm font-medium text-zinc-400 transition hover:border-zinc-500 hover:text-zinc-200";
+        });
+      });
+    });
+
+    document.querySelectorAll(".example-chip").forEach((button) => {
+      button.addEventListener("click", () => {
+        taskInput.value = button.dataset.prompt;
+        taskInput.focus();
+        formError.classList.add("hidden");
+      });
+    });
+
+    function showError(message) {
+      formError.textContent = message;
+      formError.classList.remove("hidden");
+    }
+
+    function setLoading(loading) {
+      submitButton.disabled = loading;
+      buttonLabel.textContent = loading ? "Researching…" : "Run research";
+      spinner.classList.toggle("hidden", !loading);
+    }
+
+    function addPlanItems(items) {
+      const list = document.getElementById("plan-list");
+      list.replaceChildren();
+      items.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        list.appendChild(li);
+      });
+      document.getElementById("plan-wrap").classList.toggle("hidden", items.length === 0);
+    }
+
+    function renderResult(data, latencySeconds) {
+      resultSection.classList.remove("hidden");
+      document.getElementById("run-status").textContent = data.status || "unknown";
+      document.getElementById("run-id").textContent = data.run_id || "unavailable";
+      document.getElementById("metric-tier").textContent = data.selected_tier || "unknown";
+      const verified = data.verified === true;
+      const verifiedMetric = document.getElementById("metric-verified");
+      verifiedMetric.textContent = verified ? "PASS" : "FAIL";
+      verifiedMetric.className = `mt-1 font-mono text-xs ${verified ? "text-emerald-400" : "text-rose-400"}`;
+      document.getElementById("metric-retries").textContent = String(data.retries ?? 0);
+      const cost = Number(data.total_cost_usd);
+      document.getElementById("metric-cost").textContent = Number.isFinite(cost) ? `$${cost.toFixed(6)}` : "$0.000000";
+      document.getElementById("metric-latency").textContent = `${latencySeconds.toFixed(2)}s`;
+      document.getElementById("escalation").classList.toggle("hidden", !(data.retries >= 1 && data.selected_tier === "frontier"));
+      addPlanItems(Array.isArray(data.plan) ? data.plan : []);
+      const failed = Boolean(data.error);
+      document.getElementById("answer-heading").textContent = failed ? "Run error" : "Final answer";
+      const answer = document.getElementById("answer-content");
+      answer.textContent = data.final_answer || data.error || "The run completed without an answer.";
+      answer.classList.toggle("text-rose-300", failed);
+      answer.classList.toggle("text-zinc-300", !failed);
+      resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      formError.classList.add("hidden");
+      const task = taskInput.value.trim();
+      if (task.length < 3) {
+        showError("Enter a research task with at least 3 characters.");
+        taskInput.focus();
+        return;
+      }
+
+      const payload = { task };
+      if (selectedTier !== "auto") payload.force_tier = selectedTier;
+      setLoading(true);
+      const startedAt = performance.now();
+      try {
+        const response = await fetch("/runs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const latencySeconds = (performance.now() - startedAt) / 1000;
+        const data = await response.json().catch(() => null);
+        if (!response.ok) {
+          const detail = data && (data.detail || data.error);
+          throw new Error(typeof detail === "string" ? detail : `Request failed with status ${response.status}.`);
+        }
+        if (!data || typeof data !== "object" || !("run_id" in data)) {
+          throw new Error("The server returned an unexpected response.");
+        }
+        renderResult(data, latencySeconds);
+      } catch (error) {
+        showError(error instanceof Error ? error.message : "Unable to complete the request. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>
