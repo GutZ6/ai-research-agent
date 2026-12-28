@@ -115,7 +115,12 @@ def get_run(run_id: str):
         raise HTTPException(status_code=503, detail="Agent workflow not initialized")
 
     config = {"configurable": {"thread_id": run_id}}
-    snapshot = _agent.get_state(config)
+    try:
+        snapshot = _agent.get_state(config)
+    except Exception as exc:
+        print(f"[get_run] failed for run_id={run_id}: {exc}", flush=True)
+        raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found")
+
     if not snapshot or not snapshot.values:
         raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found")
 
