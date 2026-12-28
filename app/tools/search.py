@@ -1,13 +1,58 @@
+import json
+import os
+import urllib.request
 from ddgs import DDGS
 from app.config import settings
+
+
+def _tavily_search(query: str, max_results: int, api_key: str) -> list[dict]:
+    payload = json.dumps(
+        {
+            "api_key": api_key,
+            "query": query,
+            "max_results": max_results,
+            "search_depth": "basic",
+        }
+    ).encode("utf-8")
+
+    req = urllib.request.Request(
+        "https://api.tavily.com/search",
+        data=payload,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+
+    with urllib.request.urlopen(req, timeout=settings.tool_timeout_seconds) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+
+    results: list[dict] = []
+    for item in data.get("results", []):
+        results.append(
+            {
+                "title": item.get("title") or query,
+                "snippet": item.get("content") or "",
+                "url": item.get("url") or "",
+                "error": False,
+            }
+        )
+    return results[:max_results]
 
 
 def web_search(query: str, max_results: int = 3) -> list[dict]:
     """Safe web search wrapper with timeout handling.
 
-    Uses DuckDuckGo web search (ddgs) as a zero-key default.
-    Falls back cleanly on timeout/network failure so the agent can retry or degrade gracefully.
+    Uses Tavily when TAVILY_API_KEY is set (reliable on cloud IPs like Render),
+    and falls back to DuckDuckGo (ddgs) as a zero-key default.
     """
+    tavily_key = os.getenv("TAVILY_API_KEY", "").strip()
+    if tavily_key:
+        try:
+            results = _tavily_search(query, max_results, tavily_key)
+            if results:
+                return results
+        except Exception as exc:
+            print(f"[search] Tavily failed for '{query}': {exc}; falling back to ddgs", flush=True)
+
     try:
         with DDGS(timeout=settings.tool_timeout_seconds) as ddgs:
             raw_results = list(ddgs.text(query, max_results=max_results))
@@ -21,7 +66,7 @@ def web_search(query: str, max_results: int = 3) -> list[dict]:
             }
         ]
 
-    results: list[dict] = []
+    results = []
     for item in raw_results:
         results.append(
             {
