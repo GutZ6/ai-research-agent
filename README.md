@@ -2,6 +2,9 @@
 
 A FastAPI + LangGraph research agent with complexity-based model routing, web search (`ddgs`), verification retries with cascading escalation to a frontier model, and PostgreSQL (Neon) checkpointing.
 
+**Live Demo:** [ai-research-agent-z6hm.onrender.com](https://ai-research-agent-z6hm.onrender.com)  
+*(Hosted on Render free tier — first request after inactivity may take ~50s to wake up.)*
+
 ## Architecture Overview
 
 - **Complexity Routing:** Simple queries start on a fast, low-cost `small` model (`openai/gpt-oss-20b`); complex queries route directly to the `frontier` model (`openai/gpt-oss-120b`).
