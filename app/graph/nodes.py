@@ -83,9 +83,14 @@ def verify_node(state: AgentState) -> dict:
     results = state.get("search_results", [])
     if not results or all(r.get("error") for r in results):
         retries = state.get("retries", 0) + 1
+        feedback = "Search returned only errors or empty results. Broaden the queries."
+        print(
+            f"[verify] tier={state.get('selected_tier')} verified=False retries={retries} reason={feedback}",
+            flush=True,
+        )
         return {
             "verified": False,
-            "feedback": "Search returned only errors or empty results. Broaden the queries.",
+            "feedback": feedback,
             "retries": retries,
         }
 
@@ -94,15 +99,14 @@ def verify_node(state: AgentState) -> dict:
     llm = get_llm(verify_tier)
 
     compact_results = "\n".join(
-        f"- [{r.get('query', '')}] {r.get('title', '')}: {r.get('snippet', '')[:400]}"
-        for r in results[:8]
+        f"- [{r.get('query', '')}] {r.get('title', '')}: {r.get('snippet', '')[:250]}"
+        for r in results[:6]
     )
 
     messages = [
         SystemMessage(
             content=(
-                "Evaluate whether the search snippets provide enough relevant facts or base figures "
-                "to answer the task (including via standard calculation or comparison from those figures). "
+                "Evaluate whether the search snippets provide enough relevant info to answer the task. "
                 'Return ONLY JSON: {"pass": true/false, "feedback": "short reason"}.'
             )
         ),
@@ -124,6 +128,11 @@ def verify_node(state: AgentState) -> dict:
     retries = state.get("retries", 0)
     if not passed:
         retries += 1
+
+    print(
+        f"[verify] tier={state.get('selected_tier')} verified={passed} retries={retries} reason={feedback}",
+        flush=True,
+    )
 
     return {
         "verified": passed,
