@@ -4,14 +4,31 @@ import urllib.request
 from ddgs import DDGS
 from app.config import settings
 
-MAX_SNIPPET_CHARS = 500
+MAX_SNIPPET_CHARS = 800
 
 
 def _truncate_snippet(text: str, limit: int = MAX_SNIPPET_CHARS) -> str:
     cleaned = " ".join((text or "").split())
     if len(cleaned) <= limit:
         return cleaned
-    return cleaned[:limit].rstrip() + "..."
+    cut = cleaned[:limit]
+    last_end = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
+    if last_end > limit // 2:
+        return cut[: last_end + 1]
+    return cut.rsplit(" ", 1)[0].rstrip() + "..."
+
+
+def _dedupe_by_url(results: list[dict]) -> list[dict]:
+    seen: set[str] = set()
+    unique: list[dict] = []
+    for item in results:
+        url = (item.get("url") or "").strip()
+        if url and url in seen:
+            continue
+        if url:
+            seen.add(url)
+        unique.append(item)
+    return unique
 
 
 def _tavily_search(query: str, max_results: int, api_key: str) -> list[dict]:
@@ -44,7 +61,7 @@ def _tavily_search(query: str, max_results: int, api_key: str) -> list[dict]:
                 "error": False,
             }
         )
-    return results[:max_results]
+    return _dedupe_by_url(results)[:max_results]
 
 
 def web_search(query: str, max_results: int = 3) -> list[dict]:
@@ -85,6 +102,8 @@ def web_search(query: str, max_results: int = 3) -> list[dict]:
                 "error": False,
             }
         )
+
+    results = _dedupe_by_url(results)
 
     if not results:
         results.append(
