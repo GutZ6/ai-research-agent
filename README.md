@@ -29,6 +29,13 @@ Evaluated across 25 diverse research and systems-engineering tasks (`eval/benchm
 - **Effective escalation:** 56.0% of tasks (`14/25`) started on `small`. Three escalated to `frontier` on retry (`#8`, `#12`, `#13`), and all three passed after escalation.
 - **Note on variance:** Live web search snippets and LLM outputs vary slightly between runs, so individual retry counts and latencies may fluctuate.
 
+## Engineering Decisions & Reliability
+
+* **Search Token Budget & 413 Prevention:** Under concurrent load testing, raw web search snippets caused the `verify` node to exceed Groq's 8,000 TPM free-tier limit (`413 Request Too Large`, peaking at ~61.5k tokens). Added URL deduplication and sentence-boundary snippet truncation (`MAX_SNIPPET_CHARS = 800`) in `app/tools/search.py` to keep retrieved context coherent while staying safely within token limits.
+* **Resilient Search Fallback:** Uses Tavily when `TAVILY_API_KEY` is configured (reliable on cloud IPs such as Render) and falls back to DuckDuckGo (`ddgs`) when unavailable or on error.
+* **Graceful Error Handling:** Wrapped LangGraph checkpointer lookups in `GET /runs/{run_id}` so missing or invalid `run_id` lookups return a clean `404 Not Found` instead of a `500 Internal Server Error`, while Pydantic enforces `422` validation on short tasks and invalid `force_tier` values.
+* **Frontend Hardening:** Renders structured GFM Markdown, tables, and code blocks via `marked.js`, sanitized through `DOMPurify` to prevent XSS.
+
 ## Running Locally
 
 ```bash
