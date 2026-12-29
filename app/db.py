@@ -11,8 +11,19 @@ def get_pool() -> ConnectionPool:
     if _pool is None:
         _pool = ConnectionPool(
             conninfo=settings.database_url,
-            max_size=10,
-            kwargs={"autocommit": True},
+            max_size=5,
+            min_size=0,
+            max_idle=60,
+            max_lifetime=300,
+            check=ConnectionPool.check_connection,
+            kwargs={
+                "autocommit": True,
+                "prepare_threshold": 0,
+                "keepalives": 1,
+                "keepalives_idle": 30,
+                "keepalives_interval": 10,
+                "keepalives_count": 3,
+            },
         )
     return _pool
 
