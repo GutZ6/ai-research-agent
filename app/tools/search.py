@@ -4,6 +4,15 @@ import urllib.request
 from ddgs import DDGS
 from app.config import settings
 
+MAX_SNIPPET_CHARS = 500
+
+
+def _truncate_snippet(text: str, limit: int = MAX_SNIPPET_CHARS) -> str:
+    cleaned = " ".join((text or "").split())
+    if len(cleaned) <= limit:
+        return cleaned
+    return cleaned[:limit].rstrip() + "..."
+
 
 def _tavily_search(query: str, max_results: int, api_key: str) -> list[dict]:
     payload = json.dumps(
@@ -30,7 +39,7 @@ def _tavily_search(query: str, max_results: int, api_key: str) -> list[dict]:
         results.append(
             {
                 "title": item.get("title") or query,
-                "snippet": item.get("content") or "",
+                "snippet": _truncate_snippet(item.get("content") or ""),
                 "url": item.get("url") or "",
                 "error": False,
             }
@@ -71,7 +80,7 @@ def web_search(query: str, max_results: int = 3) -> list[dict]:
         results.append(
             {
                 "title": item.get("title") or query,
-                "snippet": item.get("body") or "",
+                "snippet": _truncate_snippet(item.get("body") or ""),
                 "url": item.get("href") or "",
                 "error": False,
             }
